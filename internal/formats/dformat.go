@@ -13,6 +13,7 @@ import (
 const (
 	OPEN_SQUARE_BRACKET  string = "["
 	CLOSE_SQUARE_BRACKET string = "]"
+	UPPER_BOUND_D_FORMAT int = 256
 )
 
 /*
@@ -108,7 +109,7 @@ func DFCreate(instruction string) (*DFormat, error) {
 	}
 
 	// don't hardcode
-	if immediate > 256 || immediate < 0 {
+	if immediate > UPPER_BOUND_D_FORMAT || immediate < LOWER_BOUND {
 		return nil, errors.New("Immediate value outs of bounds")
 	} 
 

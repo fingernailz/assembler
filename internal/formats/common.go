@@ -58,6 +58,7 @@ func CreateFormats(instructions []string, stptr *map[string]int) (*NewTyep, erro
 		case isa.I_FORMAT:
 			ptr, err = IFCreate(instr)
 		case isa.D_FORMAT:
+			ptr, err = DFCreate(instr)
 		case isa.B_FORMAT:
 		case isa.CB_FORMAT:
 		case isa.IW_FORMAT:

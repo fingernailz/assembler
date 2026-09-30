@@ -1,3 +1,4 @@
 website
 *.out
 *.exe
+test.go

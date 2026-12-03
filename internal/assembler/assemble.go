@@ -8,7 +8,6 @@ import (
 	"github.com/fingernailz/assembler/internal/isa"
 )
 
-// todo: convert the constants to upper case
 const (
 	LABLE_SUFFIX string = ":"
 	NEW_LINE     string = "\n"
@@ -79,15 +78,9 @@ func (asm *Assembler) syntaxChecker() {
 //labels are not encoded in machine code, we go to the next insturction present in the label
 // for jumps. fix this in the function
 
-// again lol find perfect or smoewhat perfect name
-// aside from naming it pass2, right now it implies the second pass that creates the final binary
+// the second pass that actually builds the final binary output
 func (asm *Assembler) pass2() {
-	// creatformats returns a new type that holds all the instructions's pointer sturct
-	// prob wrong, not sure whats happening, we are passing the symbol table's pointer
-	// the same pointer is saved in NewTyep
-	// new type has []models.Instruction that has ConvertToBinary function so makes snese
-	// there is no need for passing the symbol table,
-	// symtb is for formats that need labels, those are stored there
+	// new type has []models.Instruction that has ConvertToBinary 
 	finalIns, err := formats.CreateFormats(asm.StatementTable, &asm.SymbolTable)
 
 	if err != nil {
@@ -99,7 +92,7 @@ func (asm *Assembler) pass2() {
 
 	for _, y := range finalIns.InstructionSet {
 		temp = y.ConvertToBinary()
-		outputBinary.WriteString(temp) // for loop wrt += is inefficient itseems idk chekc later
+		outputBinary.WriteString(temp) // for loop wrt += is inefficient 
 	}
 
 	// removing the return type and storing the binary in Assembler
@@ -142,8 +135,8 @@ func CreateAssemblerServer(data []string) *Assembler {
 	}
 }
 */
+
 // the main function of the assembler
-// instead of file name saving file pointer is better
 func (asm *Assembler) Assemble() string {
 
 	asm.syntaxChecker() // pass 1, goes through the instruction array and verifies syntax, creates a proper instruction array along with symbol table that contains labels and other stuff

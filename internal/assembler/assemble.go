@@ -29,9 +29,10 @@ type Assembler struct {
 	// lol its just a array not a table
 	StatementTable   []string // I hope this is fine, dk what else data structrue to use for fix later ig????/
 	InstructionArray []string // all the lines
+	finalString      string
 }
 
-func (asm *Assembler) buildSymbolicTable() {
+func (asm *Assembler) readFile() {
 
 	data, err := os.ReadFile(asm.fileName)
 
@@ -44,9 +45,6 @@ func (asm *Assembler) buildSymbolicTable() {
 	splitStringData := strings.Split(stringData, NEW_LINE)
 
 	asm.InstructionArray = splitStringData
-
-	asm.CreateFINDNAME()
-
 }
 
 // idk what I have to name this function as!!!!
@@ -54,7 +52,8 @@ func (asm *Assembler) buildSymbolicTable() {
 // pass 1, goes checks and creates the statement table and SymbolTable
 // instruction array is used just for seperating the lines
 // todo: decouple the functions
-func (asm *Assembler) CreateFINDNAME() {
+// this acutally builds the symbol table and the proper instruction array
+func (asm *Assembler) syntaxChecker() {
 	var locationCounter int = 0
 
 	programArray := asm.InstructionArray
@@ -114,7 +113,7 @@ func (asm *Assembler) CreateFINDNAME() {
 
 // again lol find perfect or smoewhat perfect name
 // aside from naming it pass2, right now it implies the second pass that creates the final binary
-func (asm *Assembler) pass2() string {
+func (asm *Assembler) pass2() {
 	// creatformats returns a new type that holds all the instructions's pointer sturct
 	// prob wrong, not sure whats happening, we are passing the symbol table's pointer
 	// the same pointer is saved in NewTyep
@@ -135,12 +134,12 @@ func (asm *Assembler) pass2() string {
 		outputBinary.WriteString(temp) // for loop wrt += is inefficient itseems idk chekc later
 	}
 
-	// this is will be returned in Assemble()
-	return outputBinary.String()
+	// removing the return type and storing the binary in Assembler
+	asm.finalString = outputBinary.String()
 }
 
 // Run this to create an assembler
-func CreateAssemblerFile(filename string) *Assembler {
+func NewAssember(filename string) *Assembler {
 
 	if filename == EMPTY_STRING {
 		panic("error: empty string and data")
@@ -169,13 +168,9 @@ func CreateAssemblerServer(data []string) *Assembler {
 // instead of file name saving file pointer is better
 func (asm *Assembler) Assemble() string {
 
-	// no clue what this does, this is redundent
-	if asm.fileName == EMPTY_STRING {
-		asm.buildSymbolicTable()
-	} else {
-		asm.CreateFINDNAME()
-	}
+	asm.readFile() // reads the file, create a base instruction array that has not been checked
+	asm.syntaxChecker() // pass 1, goes through the instruction array and verifies syntax, creates a proper instruction array along with symbol table that contains labels and other stuff
+	asm.pass2() // pass 2, final pass that builds the binary output and stores it in Assembler.finalString
 
-	// ok this returns the binary thats for sure
-	return asm.pass2()
+	return asm.finalString
 }

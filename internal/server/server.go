@@ -13,6 +13,8 @@ type Server struct {
 	Port string
 }
 
+// this is just useless as of now, complete the assembler first then we can move to this
+
 func CreateNewServer(port string) *Server {
 	_, err := strconv.Atoi(port)
 

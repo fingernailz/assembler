@@ -2,6 +2,7 @@ package registers
 
 import "github.com/fingernailz/assembler/internal/models"
 
+// registers for checking and getting values
 var RegistersBin models.Registers = models.Registers{
 	"X0":  "00000",
 	"X1":  "00001",

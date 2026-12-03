@@ -8,6 +8,7 @@ import (
 	"github.com/fingernailz/assembler/internal/isa"
 )
 
+// todo: convert the constants to upper case
 const (
 	labelSuffix string = ":"
 	newLine     string = "\n"
@@ -49,6 +50,10 @@ func (asm *Assembler) buildSymbolicTable() {
 }
 
 // idk what I have to name this function as!!!!
+// naming aside what does this do?
+// pass 1, goes checks and creates the statement table and SymbolTable
+// instruction array is used just for seperating the lines
+// todo: decouple the functions 
 func (asm *Assembler) CreateFINDNAME() {
 	var locationCounter int = 0
 
@@ -58,6 +63,7 @@ func (asm *Assembler) CreateFINDNAME() {
 		panic("error with program error")
 	}
 
+	// Idk looks like black magic
 	for _, line := range programArray {
 
 		//strip the line of spaces first
@@ -80,7 +86,7 @@ func (asm *Assembler) CreateFINDNAME() {
 		}
 
 		// redundency label
-		if _, ok := asm.SymbolTable[line]; !ok {
+		if _, ok := asm.SymbolTable[line]; /*isnt this supposed to be ok not !ok?*/ !ok {
 			panic("same label has been ridden twice")
 		}
 
@@ -107,7 +113,14 @@ func (asm *Assembler) CreateFINDNAME() {
 // for jumps. fix this in the function
 
 // again lol find perfect or smoewhat perfect name
+// aside from naming it pass2, right now it implies the second pass that creates the final binary
 func (asm *Assembler) pass2() string {
+	// creatformats returns a new type that holds all the instructions's pointer sturct
+	// prob wrong, not sure whats happening, we are passing the symbol table's pointer 
+	// the same pointer is saved in NewTyep
+	// new type has []models.Instruction that has ConvertToBinary function so makes snese
+	// there is no need for passing the symbol table,
+	// symtb is for formats that need labels, those are stored there
 	finalIns, err := formats.CreateFormats(asm.StatementTable, &asm.SymbolTable)
 
 	if err != nil {
@@ -122,9 +135,11 @@ func (asm *Assembler) pass2() string {
 		outputBinary.WriteString(temp) // for loop wrt += is inefficient itseems idk chekc later
 	}
 
+	// this is will be returned in Assemble()
 	return outputBinary.String()
 }
 
+// Run this to create an assembler
 func CreateAssemblerFile(filename string) *Assembler {
 
 	if filename == emptyString {
@@ -137,6 +152,7 @@ func CreateAssemblerFile(filename string) *Assembler {
 	}
 }
 
+// same as CreateAssemblerServer but for serer
 func CreateAssemblerServer(data []string) *Assembler {
 
 	if len(data) == 0 {
@@ -149,13 +165,17 @@ func CreateAssemblerServer(data []string) *Assembler {
 	}
 }
 
-// this returns the final string of binary data
+// the main function of the assembler
+// instead of file name saving file pointer is better 
 func (asm *Assembler) Assemble() string {
+	
+	// no clue what this does, this is redundent
 	if asm.fileName == emptyString {
 		asm.buildSymbolicTable()
 	} else {
 		asm.CreateFINDNAME()
 	}
 
+	// ok this returns the binary thats for sure
 	return asm.pass2()
 }

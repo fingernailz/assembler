@@ -3,6 +3,7 @@ package isa
 import "github.com/fingernailz/assembler/internal/models"
 
 // idk why i have this figgure it otu
+// enums???
 const (
 	R_FORMAT  = "R-FORMAT"
 	I_FORMAT  = "I-FORMAT"

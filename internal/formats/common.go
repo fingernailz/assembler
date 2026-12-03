@@ -1,6 +1,7 @@
 package formats
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/fingernailz/assembler/internal/isa"
@@ -15,18 +16,15 @@ const (
 	HASHTAG      string = "#"
 )
 
-// rename this type later
 type NewTyep struct {
-	// again no need for *models.Instruction
 	InstructionSet []models.Instruction
 	SymbolTablePtr *map[string]int
 }
 
-// correct name, nope change
-func CreateFormats(instructions []string, stptr *map[string]int) (*NewTyep, error) {
+func CreateFormat(instructions []string, stptr *map[string]int) (*NewTyep, error) {
 
 	formatType := NewTyep{}
-	formatType.SymbolTablePtr = stptr // this is for passing to the parser of certain formats
+	formatType.SymbolTablePtr = stptr // passing for certain formats to use
 
 	var (
 		ptr models.Instruction
@@ -35,7 +33,7 @@ func CreateFormats(instructions []string, stptr *map[string]int) (*NewTyep, erro
 
 	for _, instr := range instructions {
 
-		// doing this again in second pass
+		// redundent but might be useful, remove idk
 		instr = strings.TrimSpace(instr)
 
 		if instr == emptyString {
@@ -47,8 +45,7 @@ func CreateFormats(instructions []string, stptr *map[string]int) (*NewTyep, erro
 		mappedValue, ok := isa.Instructions[strings.ToUpper(instrSlice[0])]
 
 		if !ok {
-			//errors
-			// return nil, new errors("error")
+			return nil, errors.New("Instruction not found")
 		}
 
 		switch mappedValue["format"] {

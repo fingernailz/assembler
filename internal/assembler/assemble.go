@@ -16,43 +16,14 @@ const (
 	EMPTY_STRING string = ""
 )
 
-/*
-	we allocate 64 bits for the label and 32 bits for normal instructiosn
-*/
-
 type Assembler struct {
-	//privating this
-	fileName    string //along with the extension
-	SymbolTable map[string]int
-
-	// stores the well instructions, instructionstable is a better name but lets go with something new
-	// lol its just a array not a table
-	StatementTable   []string // I hope this is fine, dk what else data structrue to use for fix later ig????/
-	InstructionArray []string // all the lines
-	finalString      string
+	SymbolTable map[string]int // contains label and other useful symbols
+	InstructionArray []string  // contains the first split codebase that has not been checked
+	StatementTable   []string  // the lines that were checked for syntax errors
+	finalString      string // final binary output
 }
 
-func (asm *Assembler) readFile() {
-
-	data, err := os.ReadFile(asm.fileName)
-
-	if err != nil {
-		panic(err)
-	}
-
-	stringData := string(data)
-
-	splitStringData := strings.Split(stringData, NEW_LINE)
-
-	asm.InstructionArray = splitStringData
-}
-
-// idk what I have to name this function as!!!!
-// naming aside what does this do?
-// pass 1, goes checks and creates the statement table and SymbolTable
-// instruction array is used just for seperating the lines
-// todo: decouple the functions
-// this acutally builds the symbol table and the proper instruction array
+// builds the symbol table and checks for syntax errors
 func (asm *Assembler) syntaxChecker() {
 	var locationCounter int = 0
 
@@ -62,14 +33,12 @@ func (asm *Assembler) syntaxChecker() {
 		panic("error with program error")
 	}
 
-	// Idk looks like black magic
 	for _, line := range programArray {
 
 		//strip the line of SPACEs first
 		line = strings.TrimSpace(line)
 
-		//idk why but doing it anyways
-
+		// not sure if this does anything
 		if line == EMPTY_STRING {
 			continue
 		}
@@ -77,7 +46,6 @@ func (asm *Assembler) syntaxChecker() {
 		// for having a valid label shoudl I need to follow literal naming convention or something else?
 		// as of now I will just see if the label is not named after any instruction, ends with : and is not repeated again via the symbol table
 
-		//change the hard coded value to a const
 		if !strings.HasSuffix(line, LABLE_SUFFIX) {
 			asm.StatementTable = append(asm.StatementTable, line)
 			locationCounter++
@@ -142,16 +110,26 @@ func (asm *Assembler) pass2() {
 func NewAssember(filename string) *Assembler {
 
 	if filename == EMPTY_STRING {
-		panic("error: empty string and data")
+		panic("Empty file name")
 	}
 
-	return &Assembler{
-		fileName:         filename,
-		InstructionArray: nil,
+	data, err := os.ReadFile(filename) // reads the complete thing and closes the file
+
+	if err != nil {
+		panic(err)
 	}
+
+	// []byte to string
+	splitStringData := strings.Split(string(data), NEW_LINE)
+
+	asm := Assembler{}
+	asm.InstructionArray = splitStringData
+
+	return &asm
 }
 
 // same as CreateAssemblerServer but for serer
+/*
 func CreateAssemblerServer(data []string) *Assembler {
 
 	if len(data) == 0 {
@@ -163,12 +141,11 @@ func CreateAssemblerServer(data []string) *Assembler {
 		fileName:         EMPTY_STRING,
 	}
 }
-
+*/
 // the main function of the assembler
 // instead of file name saving file pointer is better
 func (asm *Assembler) Assemble() string {
 
-	asm.readFile() // reads the file, create a base instruction array that has not been checked
 	asm.syntaxChecker() // pass 1, goes through the instruction array and verifies syntax, creates a proper instruction array along with symbol table that contains labels and other stuff
 	asm.pass2() // pass 2, final pass that builds the binary output and stores it in Assembler.finalString
 

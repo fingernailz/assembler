@@ -10,10 +10,10 @@ import (
 
 // todo: convert the constants to upper case
 const (
-	labelSuffix string = ":"
-	newLine     string = "\n"
-	space       string = " "
-	emptyString string = ""
+	LABLE_SUFFIX string = ":"
+	NEW_LINE     string = "\n"
+	SPACE        string = " "
+	EMPTY_STRING string = ""
 )
 
 /*
@@ -41,7 +41,7 @@ func (asm *Assembler) buildSymbolicTable() {
 
 	stringData := string(data)
 
-	splitStringData := strings.Split(stringData, newLine)
+	splitStringData := strings.Split(stringData, NEW_LINE)
 
 	asm.InstructionArray = splitStringData
 
@@ -53,7 +53,7 @@ func (asm *Assembler) buildSymbolicTable() {
 // naming aside what does this do?
 // pass 1, goes checks and creates the statement table and SymbolTable
 // instruction array is used just for seperating the lines
-// todo: decouple the functions 
+// todo: decouple the functions
 func (asm *Assembler) CreateFINDNAME() {
 	var locationCounter int = 0
 
@@ -66,12 +66,12 @@ func (asm *Assembler) CreateFINDNAME() {
 	// Idk looks like black magic
 	for _, line := range programArray {
 
-		//strip the line of spaces first
+		//strip the line of SPACEs first
 		line = strings.TrimSpace(line)
 
 		//idk why but doing it anyways
 
-		if line == emptyString {
+		if line == EMPTY_STRING {
 			continue
 		}
 
@@ -79,7 +79,7 @@ func (asm *Assembler) CreateFINDNAME() {
 		// as of now I will just see if the label is not named after any instruction, ends with : and is not repeated again via the symbol table
 
 		//change the hard coded value to a const
-		if !strings.HasSuffix(line, labelSuffix) {
+		if !strings.HasSuffix(line, LABLE_SUFFIX) {
 			asm.StatementTable = append(asm.StatementTable, line)
 			locationCounter++
 			continue
@@ -91,12 +91,12 @@ func (asm *Assembler) CreateFINDNAME() {
 		}
 
 		// something like "asd DFdf:" should throw error and "adf :" should not idk how to do this, lets rawdog this
-		if xs := strings.Split(line, space); len(xs) != 1 && xs[1] != labelSuffix {
+		if xs := strings.Split(line, SPACE); len(xs) != 1 && xs[1] != LABLE_SUFFIX {
 			panic("errors name that I couldnt explain")
 		}
 
 		//checks if the word is an instruction from the isa package
-		label := strings.TrimRight(line, labelSuffix)
+		label := strings.TrimRight(line, LABLE_SUFFIX)
 
 		if _, ok := isa.Instructions[label]; ok {
 			panic("The label is an instruction")
@@ -116,7 +116,7 @@ func (asm *Assembler) CreateFINDNAME() {
 // aside from naming it pass2, right now it implies the second pass that creates the final binary
 func (asm *Assembler) pass2() string {
 	// creatformats returns a new type that holds all the instructions's pointer sturct
-	// prob wrong, not sure whats happening, we are passing the symbol table's pointer 
+	// prob wrong, not sure whats happening, we are passing the symbol table's pointer
 	// the same pointer is saved in NewTyep
 	// new type has []models.Instruction that has ConvertToBinary function so makes snese
 	// there is no need for passing the symbol table,
@@ -142,7 +142,7 @@ func (asm *Assembler) pass2() string {
 // Run this to create an assembler
 func CreateAssemblerFile(filename string) *Assembler {
 
-	if filename == emptyString {
+	if filename == EMPTY_STRING {
 		panic("error: empty string and data")
 	}
 
@@ -161,16 +161,16 @@ func CreateAssemblerServer(data []string) *Assembler {
 
 	return &Assembler{
 		InstructionArray: data,
-		fileName:         emptyString,
+		fileName:         EMPTY_STRING,
 	}
 }
 
 // the main function of the assembler
-// instead of file name saving file pointer is better 
+// instead of file name saving file pointer is better
 func (asm *Assembler) Assemble() string {
-	
+
 	// no clue what this does, this is redundent
-	if asm.fileName == emptyString {
+	if asm.fileName == EMPTY_STRING {
 		asm.buildSymbolicTable()
 	} else {
 		asm.CreateFINDNAME()

@@ -63,6 +63,7 @@ func CreateFormat(instructions []string, stptr *map[string]int) (*NewTyep, error
 		case isa.B_FORMAT:
 			ptr, err = BFCreate(instr, formatType.SymbolTablePtr)
 		case isa.CB_FORMAT:
+			ptr, err = CBCreate(instr, formatType.SymbolTablePtr)
 		case isa.IW_FORMAT:
 		}
 

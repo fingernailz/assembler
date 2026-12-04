@@ -23,6 +23,10 @@ type NewTyep struct {
 
 func CreateFormat(instructions []string, stptr *map[string]int) (*NewTyep, error) {
 
+	if stptr == nil {
+		panic("Pointer for symbol table is nil")
+	}
+
 	formatType := NewTyep{}
 	formatType.SymbolTablePtr = stptr // passing for certain formats to use
 
@@ -57,6 +61,7 @@ func CreateFormat(instructions []string, stptr *map[string]int) (*NewTyep, error
 		case isa.D_FORMAT:
 			ptr, err = DFCreate(instr)
 		case isa.B_FORMAT:
+			ptr, err = BFCreate(instr, formatType.SymbolTablePtr)
 		case isa.CB_FORMAT:
 		case isa.IW_FORMAT:
 		}

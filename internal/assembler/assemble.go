@@ -52,7 +52,7 @@ func (asm *Assembler) syntaxChecker() {
 		}
 
 		// redundency label
-		if _, ok := asm.SymbolTable[line]; /*isnt this supposed to be ok not !ok?*/ !ok {
+		if _, ok := asm.SymbolTable[line]; /*isnt this supposed to be ok not !ok?*/ ok {
 			panic("same label has been ridden twice")
 		}
 
@@ -115,7 +115,9 @@ func NewAssember(filename string) *Assembler {
 	// []byte to string
 	splitStringData := strings.Split(string(data), NEW_LINE)
 
-	asm := Assembler{}
+	asm := Assembler{
+		SymbolTable: map[string]int{},
+	}
 	asm.InstructionArray = splitStringData
 
 	return &asm

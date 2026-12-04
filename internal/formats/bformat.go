@@ -3,10 +3,11 @@ package formats
 import (
 	"errors"
 	"fmt"
+	_ "log"
 	"strconv"
 	"strings"
 
-	"github.com/fingernailz/assembler/internal/registers"
+	"github.com/fingernailz/assembler/internal/isa"
 )
 
 var (
@@ -25,7 +26,7 @@ type BFormat struct {
 func BFCreate(instruction string, labelTable *map[string]int) (*BFormat, error) {
 	instruction = strings.TrimSpace(instruction)
 
-	insSlice := strings.Split(instruction, ",")
+	insSlice := strings.Split(instruction, space)
 
 	if len(insSlice) != 2 {
 		return nil, errors.New("Syntax error")		
@@ -37,7 +38,7 @@ func BFCreate(instruction string, labelTable *map[string]int) (*BFormat, error) 
 		return nil, errors.New("Invalid label")
 	}
 
-	reg, ok := registers.RegistersBin[strings.TrimSpace(insSlice[0])]
+	reg, ok := isa.Instructions[strings.TrimSpace(insSlice[0])]
 
 	if !ok {
 		return nil, errors.New("Invalid instruction")
@@ -46,10 +47,10 @@ func BFCreate(instruction string, labelTable *map[string]int) (*BFormat, error) 
 	loc := strconv.FormatInt(int64(val), 2) // convert to binary (base 2)
 
 
-	loc = fmt.Sprintf("%s%s%s",reg,  strings.Repeat(ZERO_APPEND, LOCATION_STRING_LENGTH - len(loc)), loc)
+	loc = fmt.Sprintf("%s%s",  strings.Repeat(ZERO_APPEND, LOCATION_STRING_LENGTH - len(loc)), loc)
 
 	form := BFormat{
-		Opcode: reg,
+		Opcode: reg["op-code"],
 		Location: loc,
 	}
 
@@ -58,6 +59,5 @@ func BFCreate(instruction string, labelTable *map[string]int) (*BFormat, error) 
 
 func (bf *BFormat) ConvertToBinary() string {
 	binary := bf.Opcode + bf.Location
-
 	return binary
 }

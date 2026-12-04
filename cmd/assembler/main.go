@@ -8,6 +8,6 @@ import (
 
 // basic main
 func main() {
-	asm := assembler.CreateAssemblerFile("what.asm")
+	asm := assembler.NewAssember("what.asm")
 	log.Println(asm.Assemble())
 }

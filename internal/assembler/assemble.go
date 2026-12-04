@@ -16,10 +16,10 @@ const (
 )
 
 type Assembler struct {
-	SymbolTable map[string]int // contains label and other useful symbols
-	InstructionArray []string  // contains the first split codebase that has not been checked
-	StatementTable   []string  // the lines that were checked for syntax errors
-	finalString      string // final binary output
+	SymbolTable      map[string]int // contains label and other useful symbols
+	InstructionArray []string       // contains the first split codebase that has not been checked
+	StatementTable   []string       // the lines that were checked for syntax errors
+	finalString      string         // final binary output
 }
 
 // builds the symbol table and checks for syntax errors
@@ -80,8 +80,8 @@ func (asm *Assembler) syntaxChecker() {
 
 // the second pass that actually builds the final binary output
 func (asm *Assembler) pass2() {
-	// new type has []models.Instruction that has ConvertToBinary 
-	finalIns, err := formats.CreateFormats(asm.StatementTable, &asm.SymbolTable)
+	// new type has []models.Instruction that has ConvertToBinary
+	finalIns, err := formats.CreateFormat(asm.StatementTable, &asm.SymbolTable)
 
 	if err != nil {
 		panic(err)
@@ -92,7 +92,7 @@ func (asm *Assembler) pass2() {
 
 	for _, y := range finalIns.InstructionSet {
 		temp = y.ConvertToBinary()
-		outputBinary.WriteString(temp) // for loop wrt += is inefficient 
+		outputBinary.WriteString(temp) // for loop wrt += is inefficient
 	}
 
 	// removing the return type and storing the binary in Assembler
@@ -140,7 +140,7 @@ func CreateAssemblerServer(data []string) *Assembler {
 func (asm *Assembler) Assemble() string {
 
 	asm.syntaxChecker() // pass 1, goes through the instruction array and verifies syntax, creates a proper instruction array along with symbol table that contains labels and other stuff
-	asm.pass2() // pass 2, final pass that builds the binary output and stores it in Assembler.finalString
+	asm.pass2()         // pass 2, final pass that builds the binary output and stores it in Assembler.finalString
 
 	return asm.finalString
 }

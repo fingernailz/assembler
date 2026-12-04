@@ -1,6 +1,6 @@
 # Assembler
 
-A toy golang assembler for LEGV8 code
+A toy assembler for LEGV8 code made in golang.
 
 
 ### To run the assembler

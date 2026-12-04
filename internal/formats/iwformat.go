@@ -64,7 +64,7 @@ func IWCreate(instruction string) (*IWFormat, error) {
 	sft := argsSlice[2]
 
 	if !strings.HasPrefix(strings.ToUpper(sft), "LSL#") {
-		panic("error")	
+		panic("error")
 	}
 
 	sft = strings.Replace(strings.ToUpper(sft), "LSL#", "", 1)
@@ -74,22 +74,22 @@ func IWCreate(instruction string) (*IWFormat, error) {
 		panic(err)
 	}
 
-	if !(sftint == 0  || sftint == 16 || sftint == 32 || sftint == 48) {
+	if !(sftint == 0 || sftint == 16 || sftint == 32 || sftint == 48) {
 		panic("invaid shift value")
 	}
 
 	sftstr := func() string {
-		switch (sftint){ 
-	case 0:
-		return "00"
-	case 16:
-		return "01"
-	case 32:
-		return "10"
-	case 48:
-		return "11"
-	}
-	return ""
+		switch sftint {
+		case 0:
+			return "00"
+		case 16:
+			return "01"
+		case 32:
+			return "10"
+		case 48:
+			return "11"
+		}
+		return ""
 	}()
 
 	if sftstr == "" {
@@ -97,11 +97,16 @@ func IWCreate(instruction string) (*IWFormat, error) {
 	}
 
 	form := IWFormat{
-		Opcode: insbin["op-code"],
+		Opcode:         insbin["op-code"],
 		ShiftImmediate: sftstr,
-		MovImmediate: immbin,
-		Register: regbin,
+		MovImmediate:   immbin,
+		Register:       regbin,
 	}
 
-	return &form, nil	
+	return &form, nil
+}
+
+func (iw *IWFormat) ConvertToBinary() string {
+	binary := iw.Opcode + iw.ShiftImmediate + iw.MovImmediate + iw.Register
+	return binary
 }
